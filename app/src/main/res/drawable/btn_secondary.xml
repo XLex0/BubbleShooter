@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Efecto al presionar -->
+    <item android:state_pressed="true">
+        <shape android:shape="oval">
+            <solid android:color="#9939C4" />
+            <size android:width="90dp" android:height="90dp" />
+            <stroke android:width="4dp" android:color="#FFFFFF" />
+            <corners android:radius="45dp" />
+        </shape>
+    </item>
+
+    <!-- Estado normal -->
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="#BB55FF" />
+            <size android:width="90dp" android:height="90dp" />
+            <stroke android:width="4dp" android:color="#FFFFFF" />
+        </shape>
+    </item>
+
+</selector>

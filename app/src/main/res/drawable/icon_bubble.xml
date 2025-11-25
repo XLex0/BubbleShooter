@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- sombra suave -->
+    <item android:top="4dp" android:left="4dp">
+        <shape android:shape="oval">
+            <solid android:color="#22000000"/>
+        </shape>
+    </item>
+
+    <!-- burbuja -->
+    <item>
+        <shape android:shape="oval">
+            <gradient
+                android:type="radial"
+                android:gradientRadius="120dp"
+                android:centerX="0.5"
+                android:centerY="0.5"
+                android:startColor="#66FFFFFF"
+                android:endColor="#00FFFFFF"/>
+
+            <stroke android:width="2dp" android:color="#88FFFFFF"/>
+        </shape>
+    </item>
+
+    <!-- brillo -->
+    <item android:top="10dp" android:left="14dp" android:right="40dp" android:bottom="40dp">
+        <shape android:shape="oval">
+            <solid android:color="#55FFFFFF"/>
+        </shape>
+    </item>
+
+</layer-list>

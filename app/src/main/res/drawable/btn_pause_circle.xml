@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+
+    <!-- Color del círculo -->
+    <solid android:color="#AA6A0AFF" />
+
+    <!-- Borde blanco -->
+    <stroke
+        android:width="3dp"
+        android:color="#FFFFFFFF"/>
+
+    <!-- Relleno interno (separación entre borde y el icono) -->
+    <padding
+        android:top="10dp"
+        android:bottom="10dp"
+        android:left="10dp"
+        android:right="10dp"/>
+</shape>

@@ -1,0 +1,12 @@
+<resources>
+    <color name="magicPurple">#7A2BE2</color>
+    <color name="magicPurpleDark">#4A1596</color>
+    <color name="magicBlue">#4CB8FF</color>
+    <color name="magicBlueDark">#1E80D6</color>
+
+    <color name="magicGreen">#4EEA5A</color>
+    <color name="magicGreenDark">#1FB83C</color>
+
+    <color name="panelBackground">#F7F1E6</color>
+    <color name="white">#FFFFFF</color>
+</resources>

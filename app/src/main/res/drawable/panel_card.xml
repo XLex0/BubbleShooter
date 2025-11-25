@@ -1,0 +1,20 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- sombra -->
+    <item android:top="8dp" android:left="6dp" android:right="6dp">
+        <shape>
+            <corners android:radius="28dp"/>
+            <solid android:color="#33000000"/>
+        </shape>
+    </item>
+
+    <!-- tarjeta -->
+    <item>
+        <shape>
+            <corners android:radius="28dp"/>
+            <solid android:color="@color/panelBackground"/>
+            <stroke android:width="2dp" android:color="#FFFFFF"/>
+        </shape>
+    </item>
+
+</layer-list>

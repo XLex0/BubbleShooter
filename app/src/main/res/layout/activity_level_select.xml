@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_select_level">
+
+    <!-- CONTENEDOR DEL MAPA (SCROLL) -->
+    <ScrollView
+        android:id="@+id/scrollMap"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_above="@+id/btnBack"
+        android:fillViewport="true"
+        android:overScrollMode="never">
+
+        <FrameLayout
+            android:id="@+id/mapContainer"
+            android:layout_width="match_parent"
+            android:layout_height="3300dp" />
+    </ScrollView>
+
+    <!-- BOTÓN ATRÁS SIEMPRE VISIBLE -->
+    <ImageButton
+        android:id="@+id/btnBack"
+        android:layout_width="72dp"
+        android:layout_height="72dp"
+        android:layout_alignParentBottom="true"
+        android:layout_centerHorizontal="true"
+        android:layout_marginBottom="28dp"
+        android:background="@drawable/btn_secondary"
+        android:src="@drawable/ic_back_arrow"
+        app:tint="#FFFFFF"
+        android:contentDescription="@string/btn_back_label"/>
+</RelativeLayout>

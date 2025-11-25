@@ -1,0 +1,73 @@
+<resources>
+    <string name="app_name">BubbleShot</string>
+
+    <!-- HOME -->
+    <string name="home_play">Jugar</string>
+    <string name="home_avatar">Crear Avatar</string>
+    <string name="home_achievements">Logros</string>
+    <string name="home_shop">Tienda</string>
+    <string name="home_settings">Configuración</string>
+    <string name="home_connect">Conectar</string>
+
+    <!-- SPLASH -->
+    <string name="splash_title">BUBBLE\nSHOT</string>
+
+    <!-- SETTINGS -->
+    <string name="settings_title">Configuración</string>
+    <string name="settings_music">Música</string>
+    <string name="settings_sfx">Efectos de sonido</string>
+    <string name="settings_difficulty">Dificultad</string>
+    <string name="settings_easy">Fácil</string>
+    <string name="settings_normal">Normal</string>
+    <string name="settings_hard">Difícil</string>
+    <string name="settings_reset">Borrar progreso</string>
+
+    <!-- BOTONES GENERALES -->
+    <string name="btn_back">Volver</string>
+    <string name="btn_continue">Continuar</string>
+
+    <!-- AVATAR -->
+    <string name="avatar_title">Crear Avatar</string>
+    <string name="avatar_preview">Vista previa del avatar</string>
+    <string name="avatar_name_hint">Nombre del jugador</string>
+    <string name="avatar_color_label">Color del avatar</string>
+    <string name="avatar_save">Guardar Avatar</string>
+    <string name="color_red">Rojo</string>
+    <string name="color_blue">Azul</string>
+    <string name="color_green">Verde</string>
+
+    <!-- TIENDA -->
+    <string name="shop_title">Tienda</string>
+    <string name="shop_bomb_title">💣 Bomba</string>
+    <string name="shop_bomb_cost">Costo: 50 monedas</string>
+    <string name="shop_rainbow_title">🌈 Burbuja Arcoíris</string>
+    <string name="shop_rainbow_cost">Costo: 80 monedas</string>
+    <string name="shop_buy">Comprar</string>
+
+    <!-- PAUSA -->
+    <string name="pause_title">Pausa</string>
+    <string name="pause_resume">Reanudar</string>
+    <string name="pause_restart">Reiniciar Nivel</string>
+    <string name="pause_exit">Salir al menú</string>
+
+    <!-- NIVEL SELECTOR -->
+    <string name="level_select_title">Selecciona un Nivel</string>
+    <string name="btn_back_label">Regresar</string>
+
+    <!-- LOGROS -->
+    <string name="title_achievements">Logros</string>
+    <string name="achievement_1">⭐ 100 burbujas destruidas</string>
+    <string name="achievement_2">⭐ Nivel 5 superado sin fallar</string>
+
+    <!-- GAME (HUD) -->
+    <string name="game_score_default">Score: 0</string>
+    <string name="game_pause">Pausa</string>
+
+    <!-- GAME OVER -->
+    <string name="game_over_title">GAME OVER</string>
+    <string name="game_over_default_score">Score: 0</string>
+    <string name="game_over_retry">Reintentar</string>
+    <string name="game_over_levels">Volver a niveles</string>
+    <string name="game_over_home">Menú principal</string>
+
+</resources>
