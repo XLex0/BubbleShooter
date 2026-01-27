@@ -126,7 +126,7 @@ class LevelSelectActivity : AppCompatActivity() {
                         btn.addView(lock)
                     }
 
-                   
+
                     btn.setOnClickListener {
                         if (isUnlocked) {
                             btn.startAnimation(animClick)
