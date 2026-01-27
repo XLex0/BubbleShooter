@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "437879123478",
+    "project_id": "bubbleshooter-9371f",
+    "storage_bucket": "bubbleshooter-9371f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:437879123478:android:99febb404bd64f7a1b8f37",
+        "android_client_info": {
+          "package_name": "com.maldonado.pablo.bubbleshooter"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "437879123478-f9i8g5q8jf9ekaepae3gl3utc9ch9k2n.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB-hddzKuU5ohLvklkVotfoab6963hx_Ng"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "437879123478-f9i8g5q8jf9ekaepae3gl3utc9ch9k2n.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
