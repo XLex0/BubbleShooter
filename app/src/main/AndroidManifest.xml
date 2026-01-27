@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.maldonado.pablo.bubbleshooter"
-    xmlns:tools="http://schemas.android.com/tools">
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.maldonado.pablo.bubbleshooter">
 
     <application
         android:allowBackup="true"
@@ -12,26 +12,45 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.BubbleShooter">
-
+        <activity
+            android:name=".auth.Register"
+            android:exported="false" />
+        <activity
+            android:name=".auth.Login"
+            android:exported="false" />
         <activity
             android:name=".SplashActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
+
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
-        <activity android:name=".HomeActivity" android:exported="false" />
-        <activity android:name=".AvatarActivity" android:exported="false" />
-        <activity android:name=".SettingsActivity" android:exported="false" />
-        <activity android:name=".LevelSelectActivity" android:exported="false" />
-        <activity android:name=".GameActivity" android:exported="false" />
-        <activity android:name=".GameOverActivity" android:exported="false" />
-        <activity android:name=".ShopActivity" android:exported="false" />
-        <activity android:name=".AchievementsActivity" android:exported="false" />
-
-
+        <activity
+            android:name=".HomeActivity"
+            android:exported="false" />
+        <activity
+            android:name=".AvatarActivity"
+            android:exported="false" />
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".LevelSelectActivity"
+            android:exported="false" />
+        <activity
+            android:name=".GameActivity"
+            android:exported="false" />
+        <activity
+            android:name=".GameOverActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ShopActivity"
+            android:exported="false" />
+        <activity
+            android:name=".AchievementsActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

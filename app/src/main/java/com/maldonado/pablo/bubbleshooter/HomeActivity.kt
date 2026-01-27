@@ -7,6 +7,7 @@ import android.widget.Button
 import android.widget.ImageButton
 import android.widget.ImageView
 import androidx.appcompat.app.AppCompatActivity
+import com.maldonado.pablo.bubbleshooter.auth.Login
 
 class HomeActivity : AppCompatActivity() {
 
@@ -64,7 +65,8 @@ class HomeActivity : AppCompatActivity() {
 
         btnConnect.setOnClickListener {
             it.bounceAction {
-                // futura función
+                startActivity(Intent(this, Login::class.java))
+                finish()
             }
         }
 

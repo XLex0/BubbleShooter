@@ -70,4 +70,34 @@
     <string name="game_over_levels">Volver a niveles</string>
     <string name="game_over_home">Menú principal</string>
 
+    <!-- LOGIN -->
+    <string name="login_title">BIENVENIDO</string>
+    <string name="hint_email">Correo Electrónico</string>
+    <string name="hint_password">Contraseña</string>
+    <string name="btn_login">ENTRAR</string>
+    <string name="btn_google">CONECTAR CON GOOGLE</string>
+    <string name="text_no_account">¿No tienes cuenta? Regístrate</string>
+    <string name="login_loading">Cargando...</string>
+    <string name="error_email_required">El correo es obligatorio</string>
+    <string name="error_password_required">La contraseña es obligatoria</string>
+    <string name="error_password_min">Mínimo 6 caracteres</string>
+    <string name="default_web_client_id" translatable="false">TU_ID_DE_CLIENTE_AQUÍ</string>
+    <string name="login_welcome">¡Bienvenido al bosque mágico!</string>
+    <string name="error_google_auth">Error al conectar con Google</string>
+    <string name="error_user_not_found">El usuario no existe. Por favor, regístrate.</string>
+    <string name="error_wrong_credentials">Credenciales inválidas. Revise su email o contraseña.</string>
+    <string name="error_network">No hay conexión a internet. Verifique su red.</string>
+
+    <!-- REGISTRO -->
+    <string name="register_title">CREAR CUENTA</string>
+    <string name="hint_confirm_password">Confirmar Contraseña</string>
+    <string name="btn_register">REGISTRARSE</string>
+    <string name="text_have_account">¿Ya tienes cuenta? Inicia sesión</string>
+    <string name="error_passwords_dont_match">Las contraseñas no coinciden</string>
+    <string name="error_email_invalid">El formato del correo es inválido</string>
+    <string name="error_password_min_length">Mínimo 8 caracteres</string>
+    <string name="hint_not_match_password">Las contraseñas no coinciden</string>
+    <string name="dialog_register_success">¡Registro exitoso!</string>
+
+
 </resources>

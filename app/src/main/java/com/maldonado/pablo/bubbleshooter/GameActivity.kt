@@ -2,7 +2,6 @@ package com.maldonado.pablo.bubbleshooter
 
 import android.content.Intent
 import android.os.Bundle
-import android.widget.Button
 import android.widget.ImageButton
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
@@ -26,8 +25,9 @@ class GameActivity : AppCompatActivity() {
 
         gameView.onScoreChanged = { s ->
             txtScore.text = "Score: $s"
-
-            if (s >= 100) completeLevel()
+        }
+        gameView.onBoardCleared = {
+            completeLevel()
         }
 
         findViewById<ImageButton>(R.id.btnPause).setOnClickListener {
