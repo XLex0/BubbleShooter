@@ -12,6 +12,7 @@
         android:layout_height="match_parent" />
 
     <LinearLayout
+        android:id="@+id/hud"
         android:layout_gravity="top"
         android:orientation="horizontal"
         android:padding="16dp"
