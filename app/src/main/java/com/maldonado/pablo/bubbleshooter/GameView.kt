@@ -18,12 +18,22 @@ class GameView @JvmOverloads constructor(
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
 
+    // ✅ Prefs (para aura)
+    private val prefs = Prefs(context)
+    private var shootSpeed = 24f
+    private var colorsCount = 5
+    private var aimAssist = true
+
     // -----------------------------
-    // HUD block (para no disparar cuando tocas arriba)
+    // HUD block
     // -----------------------------
     private var hudBlockHeightPx = 0f
     fun setHudBlockHeightPx(px: Float) { hudBlockHeightPx = px }
     private fun isTouchInHud(y: Float) = y <= (hudBlockHeightPx + 8f)
+
+    // ✅✅ TECHO REAL DEL TABLERO (debajo del HUD)
+    private val boardTopPaddingPx = 20f // margen extra, ajusta si quieres
+    private fun boardTopY(): Float = hudBlockHeightPx + boardTopPaddingPx + bubbleR
 
     // -----------------------------
     // Callbacks
@@ -37,6 +47,25 @@ class GameView @JvmOverloads constructor(
         running = false
         aiming = false
         onGameOver?.invoke(score)
+    }
+    fun setDifficulty(level: Int) {
+        when (level) {
+            0 -> { // Fácil
+                speed = 1400f
+                colorsCount = 4
+                aimAssist = true
+            }
+            2 -> { // Difícil
+                speed = 2000f
+                colorsCount = 6
+                aimAssist = false
+            }
+            else -> { // Normal
+                speed = 1680f
+                colorsCount = 5
+                aimAssist = true
+            }
+        }
     }
 
     // -----------------------------
@@ -133,16 +162,12 @@ class GameView @JvmOverloads constructor(
     private var shooterX = 0f
     private var shooterY = 0f
 
-    // -----------------------------
-    // Rotación del cañón (según apuntado)
-    // -----------------------------
     private var cannonRotDeg = 0f
     private var cannonTargetRotDeg = 0f
     private val cannonRotSmooth = 14f
+
     private var cannonPivotX = 0f
     private var cannonPivotY = 0f
-
-    // ✅ boca del cañón (para que la bola salga donde debe)
     private var muzzleDist = 0f
 
     private fun muzzlePoint(angleDeg: Float): Pair<Float, Float> {
@@ -152,9 +177,7 @@ class GameView @JvmOverloads constructor(
         return (cannonPivotX + dx) to (cannonPivotY + dy)
     }
 
-    // -----------------------------
-    // Base que sostiene la burbuja siguiente
-    // -----------------------------
+    // Base de la siguiente burbuja
     private val baseBitmap = BitmapFactory.decodeResource(resources, R.drawable.ic_base)
     private lateinit var baseScaled: Bitmap
 
@@ -180,9 +203,15 @@ class GameView @JvmOverloads constructor(
     data class TopBubble(var x: Float, var y: Float, var color: Int)
     private val topBubbles = mutableListOf<TopBubble>()
 
-    private val allColors = listOf(Color.RED, Color.YELLOW, Color.CYAN, Color.MAGENTA, Color.GREEN)
-    private fun paletteForLevel(): List<Int> = allColors.take(colorsForLevelCount)
-
+    private val allColors = listOf(
+        Color.RED, Color.YELLOW, Color.CYAN, Color.MAGENTA, Color.GREEN, Color.BLUE
+    )
+    private fun paletteForLevel(): List<Int> {
+        val byLevel = colorsForLevelCount
+        val byDifficulty = colorsCount
+        val n = max(byLevel, byDifficulty).coerceIn(3, allColors.size)
+        return allColors.take(n)
+    }
     // -----------------------------
     // Score / combo
     // -----------------------------
@@ -201,7 +230,7 @@ class GameView @JvmOverloads constructor(
     // -----------------------------
     // Disparo + guía
     // -----------------------------
-    private val speed = 1680f
+    private var speed = 1680f
     private val minAngleDeg = 15f
     private val maxAngleDeg = 165f
     private var aiming = false
@@ -223,7 +252,7 @@ class GameView @JvmOverloads constructor(
     private var shotsFired = 0
 
     // -----------------------------
-    // GAME OVER LINE (límite)
+    // Game Over line
     // -----------------------------
     private var loseLineY = 0f
     private val loseLinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -254,7 +283,7 @@ class GameView @JvmOverloads constructor(
     }
 
     // -----------------------------
-    // Animaciones pop / caída (simple)
+    // Animaciones pop / caída
     // -----------------------------
     private data class BubbleAnim(
         var x: Float, var y: Float, var r: Float, var color: Int,
@@ -269,10 +298,11 @@ class GameView @JvmOverloads constructor(
     private val dropGravity = 3200f
     private val dropFadeStartYFactor = 0.80f
 
-    // -----------------------------
     // Textos flotantes combo
-    // -----------------------------
-    private data class FloatText(var x: Float, var y: Float, var text: String, var alpha: Int = 255, var vy: Float = -220f)
+    private data class FloatText(
+        var x: Float, var y: Float, var text: String,
+        var alpha: Int = 255, var vy: Float = -220f
+    )
     private val floatTexts = mutableListOf<FloatText>()
     private fun addFloatText(x: Float, y: Float, t: String) { floatTexts.add(FloatText(x, y, t)) }
 
@@ -308,12 +338,15 @@ class GameView @JvmOverloads constructor(
         topBubbles.clear()
         val colors = paletteForLevel()
         val rows = initialRows
+        val startY = boardTopY() // El punto exacto donde empieza la primera fila
+
         for (row in 0 until rows) {
             val offset = if (row % 2 == 1) bubbleR else 0f
             for (col in 0 until gridCols) {
                 val x = bubbleR + col * cellStepX + offset
                 if (x > width - bubbleR) continue
-                val y = bubbleR + row * cellStepY
+                // Aquí sumamos el desplazamiento de la fila al techo real
+                val y = startY + (row * cellStepY)
                 topBubbles.add(TopBubble(x, y, colors.random()))
             }
         }
@@ -351,15 +384,12 @@ class GameView @JvmOverloads constructor(
         cellStepX = bubbleR * 2f
         cellStepY = bubbleR * 1.73f
 
-        // pivote de giro del cañón (ajusta 0.88f si necesitas)
         cannonPivotX = cannonX
         cannonPivotY = cannonY + cannonScaled.height * 0.88f
-
-        // boca del cañón (distancia desde pivote hasta la punta)
         muzzleDist = cannonScaled.height * 0.78f
 
-        // escalar base (más grande)
-        val baseTargetW = (bubbleR * 4.6f).toInt().coerceAtLeast(1)
+        // ✅ base más grande
+        val baseTargetW = (bubbleR * 5.2f).toInt().coerceAtLeast(1)
         val baseAspect = baseBitmap.height.toFloat() / baseBitmap.width.toFloat()
         val baseTargetH = (baseTargetW * baseAspect).toInt().coerceAtLeast(1)
         baseScaled = Bitmap.createScaledBitmap(baseBitmap, baseTargetW, baseTargetH, true)
@@ -401,7 +431,10 @@ class GameView @JvmOverloads constructor(
         postInvalidateOnAnimation()
     }
 
-    private fun drawBubble(canvas: Canvas, x: Float, y: Float, r: Float, color: Int, alpha: Int = 255, scale: Float = 1f) {
+    private fun drawBubble(
+        canvas: Canvas, x: Float, y: Float, r: Float, color: Int,
+        alpha: Int = 255, scale: Float = 1f
+    ) {
         val rr = r * scale
         paint.style = Paint.Style.FILL
         paint.color = color
@@ -426,6 +459,7 @@ class GameView @JvmOverloads constructor(
         paint.clearShadowLayer()
     }
 
+    // ✅ Guía desde la boca del cañón + aura
     private fun drawAimGuide(canvas: Canvas) {
         if (!aimAssist) return
         if (!aiming || bubbleY >= 0f) return
@@ -460,7 +494,7 @@ class GameView @JvmOverloads constructor(
 
             canvas.drawCircle(nx, ny, dotR, paint)
             x = nx; y = ny
-            if (y <= bubbleR) break
+            if (y <= topY) break
         }
         paint.alpha = 255
     }
@@ -568,14 +602,6 @@ class GameView @JvmOverloads constructor(
         return connected
     }
 
-    private fun addPopAnim(b: TopBubble) {
-        anims.add(BubbleAnim(x = b.x, y = b.y, r = bubbleR, color = b.color, type = BubbleAnim.TYPE_POP))
-    }
-
-    private fun addDropAnim(b: TopBubble) {
-        anims.add(BubbleAnim(x = b.x, y = b.y, r = bubbleR, color = b.color, type = BubbleAnim.TYPE_DROP, vy = 280f))
-    }
-
     private fun updateAnims(dt: Float) {
         if (anims.isEmpty()) return
         val fadeStartY = height * dropFadeStartYFactor
@@ -614,8 +640,7 @@ class GameView @JvmOverloads constructor(
                 if (b.color in colors) counts[b.color] = (counts[b.color] ?: 0) + 1
             }
         }
-        if (counts.isEmpty()) return pickColorInPlay()
-        return counts.entries.maxByOrNull { it.value }!!.key
+        return counts.entries.maxByOrNull { it.value }?.key ?: pickColorInPlay()
     }
 
     private fun bombExplodeAt(cx: Float, cy: Float): IntArray {
@@ -634,47 +659,39 @@ class GameView @JvmOverloads constructor(
     private fun resolveMatchesAndDrops(lastPlacedIndex: Int, causedBySpecial: Boolean = false): Boolean {
         if (lastPlacedIndex !in topBubbles.indices) return false
         val cluster = collectSameColorCluster(lastPlacedIndex)
-        var removedMatch = 0
-        var removedDrop = 0
         var madeMatch = false
 
         if (cluster.size >= 3) {
             madeMatch = true
-            removedMatch = cluster.size
-
             play(soundPop, 0.95f)
-            if (removedMatch >= 4) vibrateShort(35)
+            if (cluster.size >= 4) vibrateShort(35)
 
-            val toRemoveMatch = cluster.sortedDescending()
-            for (i in toRemoveMatch) if (i in topBubbles.indices) addPopAnim(topBubbles[i])
-            for (i in toRemoveMatch) if (i in topBubbles.indices) topBubbles.removeAt(i)
+            // pop
+            for (i in cluster.sortedDescending()) {
+                val b = topBubbles.removeAt(i)
+                anims.add(BubbleAnim(b.x, b.y, bubbleR, b.color, type = BubbleAnim.TYPE_POP))
+            }
 
             // drops
             if (topBubbles.isNotEmpty()) {
                 val connected = collectConnectedToCeiling()
-                val toDrop = ArrayList<Int>()
-                for (i in topBubbles.indices) if (!connected[i]) toDrop.add(i)
-                removedDrop = toDrop.size
-
-                val toRemoveDrop = toDrop.sortedDescending()
-                for (i in toRemoveDrop) if (i in topBubbles.indices) addDropAnim(topBubbles[i])
-                for (i in toRemoveDrop) if (i in topBubbles.indices) topBubbles.removeAt(i)
+                for (i in topBubbles.indices.reversed()) {
+                    if (!connected[i]) {
+                        val b = topBubbles.removeAt(i)
+                        anims.add(BubbleAnim(b.x, b.y, bubbleR, b.color, type = BubbleAnim.TYPE_DROP, vy = 280f))
+                    }
+                }
             }
 
             comboStreak = (comboStreak + 1).coerceAtMost(4)
             addFloatText(shooterX, cannonY - bubbleR * 5f, "COMBO x$comboMultiplier")
 
-            val base = removedMatch * 20 + removedDrop * 10
-            val add = base * comboMultiplier
-            score += add
+            val base = cluster.size * 20
+            score += base * comboMultiplier
             onScoreChanged?.invoke(score)
-
         } else if (!causedBySpecial) {
             resetCombo()
         }
-
-        val colorsLeft = topBubbles.map { it.color }.distinct()
-        if (colorsLeft.isNotEmpty() && nextBubbleColor !in colorsLeft) nextBubbleColor = colorsLeft.random()
 
         return madeMatch
     }
@@ -687,16 +704,25 @@ class GameView @JvmOverloads constructor(
         }
     }
 
+    // ✅ dropRow ahora aparece debajo del HUD
     private fun dropRow() {
-        for (b in topBubbles) b.y += cellStepY
+        // 1. Desplazar todas las burbujas actuales hacia abajo
+        for (b in topBubbles) {
+            b.y += cellStepY
+        }
 
+        // 2. Insertar la nueva fila en el "techo" (debajo del HUD)
         val colors = paletteForLevel()
-        val offset = 0f
+        val startY = boardTopY()
+
+        // Determinamos si la nueva fila es par o impar para el zig-zag
+        // Usamos shotsFired para alternar el offset de la nueva fila superior
+        val rowOffset = if ((shotsFired / shotsToDropRow) % 2 == 1) bubbleR else 0f
+
         for (col in 0 until gridCols) {
-            val x = bubbleR + col * cellStepX + offset
+            val x = bubbleR + col * cellStepX + rowOffset
             if (x > width - bubbleR) continue
-            val y = bubbleR
-            topBubbles.add(TopBubble(x, y, colors.random()))
+            topBubbles.add(TopBubble(x, startY, colors.random()))
         }
 
         checkLoseCondition()
@@ -706,11 +732,7 @@ class GameView @JvmOverloads constructor(
         val (sx0, sy0) = snapToGrid(bubbleX, bubbleY)
         val (sx, sy) = if (isOccupied(sx0, sy0)) findNearestFreeSpot(sx0, sy0) else sx0 to sy0
 
-        val placedColor = when (bubbleType) {
-            BubbleType.RAINBOW -> bestColorForRainbowAt(sx, sy)
-            else -> bubbleColor
-        }
-
+        val placedColor = if (bubbleType == BubbleType.RAINBOW) bestColorForRainbowAt(sx, sy) else bubbleColor
         topBubbles.add(TopBubble(sx, sy, placedColor))
         val placedIndex = topBubbles.lastIndex
 
@@ -733,44 +755,12 @@ class GameView @JvmOverloads constructor(
             madeMatch = resolveMatchesAndDrops(placedIndex, causedBySpecial = (bubbleType == BubbleType.RAINBOW))
         }
 
-        var madeMatch = false
-
-        if (bubbleType == BubbleType.BOMB) {
-            val toRemove = bombExplodeAt(sx, sy).sortedDescending()
-            if (toRemove.isNotEmpty()) {
-                play(soundPop, 0.95f); vibrateShort(45)
-                for (i in toRemove) if (i in topBubbles.indices) addPopAnim(topBubbles[i])
-                for (i in toRemove) if (i in topBubbles.indices) topBubbles.removeAt(i)
-
-                if (topBubbles.isNotEmpty()) {
-                    val connected = collectConnectedToCeiling()
-                    val toDrop = ArrayList<Int>()
-                    for (i in topBubbles.indices) if (!connected[i]) toDrop.add(i)
-                    val dropSorted = toDrop.sortedDescending()
-                    for (i in dropSorted) if (i in topBubbles.indices) addDropAnim(topBubbles[i])
-                    for (i in dropSorted) if (i in topBubbles.indices) topBubbles.removeAt(i)
-                }
-
-                comboStreak = (comboStreak + 1).coerceAtMost(4)
-                addFloatText(shooterX, cannonY - bubbleR * 5f, "COMBO x$comboMultiplier")
-                val add = (toRemove.size * 15) * comboMultiplier
-                score += add
-                onScoreChanged?.invoke(score)
-                madeMatch = true
-            } else resetCombo()
-        } else {
-            madeMatch = resolveMatchesAndDrops(placedIndex, causedBySpecial = (bubbleType == BubbleType.RAINBOW))
-        }
-
         checkWin()
 
         shotsFired++
         if (shotsFired % shotsToDropRow == 0) dropRow()
 
         resetBubble()
-
-        if (!madeMatch && bubbleType == BubbleType.RAINBOW) resetCombo()
-
         checkLoseCondition()
     }
 
@@ -778,10 +768,8 @@ class GameView @JvmOverloads constructor(
         updateAnims(dt)
         updateFloatTexts(dt)
 
-        // rotación objetivo: 90° (arriba) => 0° de rotación
         cannonTargetRotDeg = if (aiming && bubbleY < 0f) (90f - aimAngleDeg) else 0f
-        val t = (dt * cannonRotSmooth).coerceIn(0f, 1f)
-        cannonRotDeg += (cannonTargetRotDeg - cannonRotDeg) * t
+        cannonRotDeg += (cannonTargetRotDeg - cannonRotDeg) * (dt * cannonRotSmooth).coerceIn(0f, 1f)
 
         if (!running || bubbleY < 0f) return
 
@@ -812,6 +800,7 @@ class GameView @JvmOverloads constructor(
         var dt = (now - lastFrameTimeNs) / 1_000_000_000f
         lastFrameTimeNs = now
         if (dt > maxDeltaSeconds) dt = maxDeltaSeconds
+
         update(dt)
 
         // Línea límite
@@ -830,7 +819,7 @@ class GameView @JvmOverloads constructor(
         // Combo texts
         drawFloatTexts(canvas)
 
-        // Burbuja actual o lista (si no se ha disparado, queda en la boca del cañón)
+        // Burbuja actual
         if (bubbleY >= 0f) {
             drawBubble(canvas, bubbleX, bubbleY, bubbleR, bubbleColor)
             drawSpecialBadge(canvas, bubbleX, bubbleY, bubbleR, bubbleType)
@@ -840,24 +829,17 @@ class GameView @JvmOverloads constructor(
             drawSpecialBadge(canvas, px, py, bubbleR, bubbleType)
         }
 
-        // ✅ Siguiente: lo mandamos a la derecha para que no estorbe
+        // ✅ Siguiente (derecha)
         val nx = width - bubbleR * 1.6f
         val ny = cannonY + cannonScaled.height * 0.45f
-
-        // Base (más grande)
-        val baseLeft = nx - baseScaled.width / 2f
-        val baseTop  = ny + bubbleR * 1.05f - baseScaled.height / 2f
-        canvas.drawBitmap(baseScaled, baseLeft, baseTop, null)
-
-        // Next bubble
+        canvas.drawBitmap(baseScaled, nx - baseScaled.width / 2f, ny + (bubbleR * 0.55f), null)
         drawBubble(canvas, nx, ny, bubbleR * 0.75f, nextBubbleColor)
         drawSpecialBadge(canvas, nx, ny, bubbleR * 0.75f, nextBubbleType)
 
-        // Cañón rotado
-        val cannonLeft = cannonX - cannonScaled.width / 2f
+        // Cañón (rotado)
         canvas.save()
         canvas.rotate(cannonRotDeg, cannonPivotX, cannonPivotY)
-        canvas.drawBitmap(cannonScaled, cannonLeft, cannonY, null)
+        canvas.drawBitmap(cannonScaled, cannonX - cannonScaled.width / 2f, cannonY, null)
         canvas.restore()
 
         postInvalidateOnAnimation()
@@ -889,7 +871,6 @@ class GameView @JvmOverloads constructor(
                 val dirX = cos(angleRad)
                 val dirY = -sin(angleRad)
 
-                // ✅ Disparo desde la boca del cañón
                 val (mx, my) = muzzlePoint(aimAngleDeg)
                 bubbleX = mx
                 bubbleY = my
