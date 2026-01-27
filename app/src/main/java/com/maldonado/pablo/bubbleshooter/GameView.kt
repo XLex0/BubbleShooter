@@ -427,18 +427,30 @@ class GameView @JvmOverloads constructor(
     }
 
     private fun drawAimGuide(canvas: Canvas) {
+        if (!aimAssist) return
         if (!aiming || bubbleY >= 0f) return
 
+        val auraColor = when (prefs.avatarColor) {
+            1 -> Color.CYAN
+            2 -> Color.GREEN
+            else -> Color.RED
+        }
+
         val angleRad = Math.toRadians(aimAngleDeg.toDouble()).toFloat()
-        var x = shooterX
-        var y = shooterY - bubbleR - 10f
+        val (startX, startY) = muzzlePoint(aimAngleDeg)
+        var x = startX
+        var y = startY
+
         var vx = cos(angleRad) * (bubbleR * 0.95f)
         var vy = -sin(angleRad) * (bubbleR * 0.95f)
         val dotR = bubbleR * 0.16f
 
+        val topY = boardTopY()
+
         for (i in 0 until guideDots) {
             val a = (200 - i * 6).coerceIn(40, 200)
-            paint.color = Color.argb(a, 255, 255, 255)
+            paint.color = auraColor
+            paint.alpha = a
 
             var nx = x + vx
             var ny = y + vy
@@ -450,14 +462,19 @@ class GameView @JvmOverloads constructor(
             x = nx; y = ny
             if (y <= bubbleR) break
         }
+        paint.alpha = 255
     }
 
     private fun snapToGrid(x: Float, y: Float): Pair<Float, Float> {
-        val row = max(0, round((y - bubbleR) / cellStepY).toInt())
+        val topY = boardTopY()
+        // Forzamos a que la fila mínima sea 0
+        val row = max(0, round((y - topY) / cellStepY).toInt())
         val offset = if (row % 2 == 1) bubbleR else 0f
         val col = round((x - bubbleR - offset) / cellStepX).toInt()
+
         val sx = (bubbleR + col * cellStepX + offset).coerceIn(bubbleR, width - bubbleR)
-        val sy = max(bubbleR, bubbleR + row * cellStepY)
+        // ✅ SY calculado siempre a partir del techo real
+        val sy = topY + (row * cellStepY)
         return sx to sy
     }
 
@@ -471,30 +488,31 @@ class GameView @JvmOverloads constructor(
     }
 
     private fun findNearestFreeSpot(x: Float, y: Float): Pair<Float, Float> {
-        val baseRow = max(0, round((y - bubbleR) / cellStepY).toInt())
+        val topY = boardTopY()
+        val baseRow = max(0, round((y - topY) / cellStepY).toInt())
+
         for (dr in 0..7) {
             val candidates = intArrayOf(baseRow - dr, baseRow + dr)
             for (row in candidates) {
-                if (row < 0) continue
+                if (row < 0) continue // Evita buscar posiciones por encima del HUD
                 val offset = if (row % 2 == 1) bubbleR else 0f
                 val baseCol = round((x - bubbleR - offset) / cellStepX).toInt()
                 for (dc in 0..7) {
                     val cols = intArrayOf(baseCol - dc, baseCol + dc)
                     for (col in cols) {
                         val sx = (bubbleR + col * cellStepX + offset).coerceIn(bubbleR, width - bubbleR)
-                        val sy = max(bubbleR, bubbleR + row * cellStepY)
+                        val sy = topY + (row * cellStepY)
                         if (!isOccupied(sx, sy)) return sx to sy
                     }
                 }
             }
         }
-        return snapToGrid(x, bubbleR)
+        return snapToGrid(x, topY)
     }
 
     private fun neighborsOf(index: Int): IntArray {
         val a = topBubbles[index]
-        val maxDist = bubbleR * neighborDistFactor
-        val maxDist2 = maxDist * maxDist
+        val maxDist2 = (bubbleR * neighborDistFactor).pow(2)
         val tmp = ArrayList<Int>(6)
         for (i in topBubbles.indices) {
             if (i == index) continue
@@ -529,13 +547,17 @@ class GameView @JvmOverloads constructor(
     private fun collectConnectedToCeiling(): BooleanArray {
         val connected = BooleanArray(topBubbles.size)
         val q = ArrayDeque<Int>()
-        val ceilingY = bubbleR + bubbleR * ceilingEps
+
+        val topY = boardTopY()
+        val ceilingY = topY + bubbleR * ceilingEps
+
         for (i in topBubbles.indices) {
             if (topBubbles[i].y <= ceilingY) {
                 connected[i] = true
                 q.add(i)
             }
         }
+
         while (q.isNotEmpty()) {
             val cur = q.removeFirst()
             for (nb in neighborsOf(cur)) if (!connected[nb]) {
@@ -627,6 +649,7 @@ class GameView @JvmOverloads constructor(
             for (i in toRemoveMatch) if (i in topBubbles.indices) addPopAnim(topBubbles[i])
             for (i in toRemoveMatch) if (i in topBubbles.indices) topBubbles.removeAt(i)
 
+            // drops
             if (topBubbles.isNotEmpty()) {
                 val connected = collectConnectedToCeiling()
                 val toDrop = ArrayList<Int>()
@@ -691,8 +714,24 @@ class GameView @JvmOverloads constructor(
         topBubbles.add(TopBubble(sx, sy, placedColor))
         val placedIndex = topBubbles.lastIndex
 
-        score += 5
-        onScoreChanged?.invoke(score)
+        var madeMatch = false
+
+        if (bubbleType == BubbleType.BOMB) {
+            val toRemove = bombExplodeAt(sx, sy).sortedDescending()
+            if (toRemove.isNotEmpty()) {
+                play(soundPop, 0.95f)
+                vibrateShort(45)
+                for (i in toRemove) {
+                    val b = topBubbles.removeAt(i)
+                    anims.add(BubbleAnim(b.x, b.y, bubbleR, b.color, type = BubbleAnim.TYPE_POP))
+                }
+                madeMatch = true
+                score += toRemove.size * 15
+                onScoreChanged?.invoke(score)
+            } else resetCombo()
+        } else {
+            madeMatch = resolveMatchesAndDrops(placedIndex, causedBySpecial = (bubbleType == BubbleType.RAINBOW))
+        }
 
         var madeMatch = false
 
@@ -752,7 +791,9 @@ class GameView @JvmOverloads constructor(
         if (bubbleX < bubbleR) { bubbleX = bubbleR; bubbleVX *= -1f }
         else if (bubbleX > width - bubbleR) { bubbleX = width - bubbleR; bubbleVX *= -1f }
 
-        if (bubbleY <= bubbleR) { bubbleY = bubbleR; stickCurrentBubble(); return }
+        // ✅ techo real
+        val topY = boardTopY()
+        if (bubbleY <= topY) { bubbleY = topY; stickCurrentBubble(); return }
 
         for (b in topBubbles) {
             val dx = bubbleX - b.x
@@ -830,9 +871,10 @@ class GameView @JvmOverloads constructor(
         when (event.action) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
                 aiming = true
+
                 val dx = event.x - shooterX
                 val dy = event.y - shooterY
-                val safeDy = min(dy, -1f)
+                val safeDy = min(dy, -1f) // fuerza a apuntar arriba
 
                 var angleDeg = Math.toDegrees(atan2(safeDy.toDouble(), dx.toDouble())).toFloat()
                 if (angleDeg < 0f) angleDeg += 360f
@@ -871,6 +913,7 @@ class GameView @JvmOverloads constructor(
         postInvalidateOnAnimation()
     }
 
+    // ✅ reset completo
     fun resetBubble() {
         bubbleX = -1f
         bubbleY = -1f

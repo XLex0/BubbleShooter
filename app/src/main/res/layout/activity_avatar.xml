@@ -1,97 +1,198 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:background="@drawable/bg_gradient"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <LinearLayout
-        android:padding="20dp"
-        android:orientation="vertical"
+    <ImageView
+        android:id="@+id/imgBackgroundAvatar"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:scaleType="centerCrop"
+        android:src="@drawable/bg_home_forest"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <View
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="#44000000"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="match_parent"
+        android:fillViewport="true">
 
-        <TextView
-            android:text="@string/avatar_title"
-            android:textColor="#FFFFFF"
-            android:textSize="26sp"
-            android:textStyle="bold"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
-
-        <ImageView
-            android:id="@+id/imgPreview"
-            android:layout_marginTop="20dp"
-            android:layout_gravity="center_horizontal"
-            android:src="@mipmap/ic_launcher_round"
-            android:background="@drawable/card_rounded"
-            android:contentDescription="@string/avatar_preview"
-            android:layout_width="140dp"
-            android:layout_height="140dp" />
-
-        <EditText
-            android:id="@+id/edtName"
-            android:layout_marginTop="18dp"
-            android:hint="@string/avatar_name_hint"
-            android:background="@drawable/card_rounded"
-            android:padding="12dp"
-            android:inputType="textPersonName"
-            android:textColor="#000000"
-            android:autofillHints="name"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="24dp">
 
-        <TextView
-            android:layout_marginTop="18dp"
-            android:text="@string/avatar_color_label"
-            android:textColor="#FFFFFF"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
-
-        <RadioGroup
-            android:id="@+id/radioColors"
-            android:layout_marginTop="8dp"
-            android:orientation="horizontal"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-
-            <RadioButton
-                android:id="@+id/rbRed"
-                android:text="@string/color_red"
-                android:textColor="#FFFFFF"
+            <TextView
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content" />
-
-            <RadioButton
-                android:id="@+id/rbBlue"
-                android:text="@string/color_blue"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="Perfil de Mago"
                 android:textColor="#FFFFFF"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content" />
+                android:textSize="32sp"
+                android:textStyle="bold"
+                android:shadowColor="#000000"
+                android:shadowDx="2"
+                android:shadowDy="2"
+                android:shadowRadius="4"/>
 
-            <RadioButton
-                android:id="@+id/rbGreen"
-                android:text="@string/color_green"
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="Elige tu Espíritu Animal"
                 android:textColor="#FFFFFF"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:id="@+id/containerCat"
+                    android:layout_width="90dp"
+                    android:layout_height="90dp"
+                    android:layout_margin="8dp"
+                    android:background="@drawable/icon_bubble">
+                    <TextView
+                        android:id="@+id/tvCat"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:text="🐱"
+                        android:textSize="35sp" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:id="@+id/containerDog"
+                    android:layout_width="90dp"
+                    android:layout_height="90dp"
+                    android:layout_margin="8dp"
+                    android:background="@drawable/icon_bubble">
+                    <TextView
+                        android:id="@+id/tvDog"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:text="🐶"
+                        android:textSize="35sp" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:id="@+id/containerDuck"
+                    android:layout_width="90dp"
+                    android:layout_height="90dp"
+                    android:layout_margin="8dp"
+                    android:background="@drawable/icon_bubble">
+                    <TextView
+                        android:id="@+id/tvDuck"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:text="🦆"
+                        android:textSize="35sp" />
+                </FrameLayout>
+            </LinearLayout>
+
+            <EditText
+                android:id="@+id/edtName"
+                android:layout_width="match_parent"
+                android:layout_height="64dp"
+                android:layout_marginTop="32dp"
+                android:background="@drawable/card_rounded"
+                android:backgroundTint="#CCFFFFFF"
+                android:hint="Nombre del Mago"
+                android:padding="16dp"
+                android:textColor="#1A303D"
+                android:textColorHint="#777777"
+                android:textStyle="bold"
+                android:inputType="textPersonName" />
+
+            <TextView
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content" />
-        </RadioGroup>
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="Color de tu Aura"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp"
+                android:textStyle="bold" />
 
-        <Button
-            android:id="@+id/btnSaveAvatar"
-            android:layout_marginTop="20dp"
-            android:text="@string/avatar_save"
-            android:background="@drawable/btn_primary"
-            android:layout_width="match_parent"
-            android:layout_height="56dp" />
+            <RadioGroup
+                android:id="@+id/radioColors"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:orientation="horizontal">
 
-        <Button
-            android:id="@+id/btnBackHome"
-            android:layout_marginTop="10dp"
-            android:text="@string/btn_back"
-            android:background="@drawable/btn_primary"
-            android:layout_width="match_parent"
-            android:layout_height="56dp" />
+                <RadioButton
+                    android:id="@+id/rbRed"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Rojo"
+                    android:buttonTint="#FF4444"
+                    android:textColor="#FFFFFF"
+                    android:layout_marginEnd="12dp" />
 
-    </LinearLayout>
+                <RadioButton
+                    android:id="@+id/rbBlue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Azul"
+                    android:buttonTint="#4444FF"
+                    android:textColor="#FFFFFF"
+                    android:layout_marginEnd="12dp" />
 
-</ScrollView>
+                <RadioButton
+                    android:id="@+id/rbGreen"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Verde"
+                    android:buttonTint="#44FF44"
+                    android:textColor="#FFFFFF" />
+            </RadioGroup>
+
+            <Button
+                android:id="@+id/btnSaveAvatar"
+                android:layout_width="match_parent"
+                android:layout_height="64dp"
+                android:layout_marginTop="40dp"
+                android:background="@drawable/btn_green"
+                android:text="Guardar Cambios"
+                android:textColor="#FFFFFF"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:stateListAnimator="@null" />
+
+            <Button
+                android:id="@+id/btnBackHome"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/btn_primary"
+                android:text="Volver"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:stateListAnimator="@null" />
+
+        </LinearLayout>
+    </ScrollView>
+</androidx.constraintlayout.widget.ConstraintLayout>

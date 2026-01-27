@@ -3,6 +3,15 @@
     xmlns:tools="http://schemas.android.com/tools"
     package="com.maldonado.pablo.bubbleshooter">
 
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <queries>
+        <package android:name="com.google.android.gms" />
+    </queries>
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -11,46 +20,32 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.BubbleShooter">
-        <activity
-            android:name=".auth.Register"
-            android:exported="false" />
-        <activity
-            android:name=".auth.Login"
-            android:exported="false" />
+        android:theme="@style/Theme.BubbleShooter"
+        android:hardwareAccelerated="true">
+
+        <property
+            android:name="android.content.PROPERTY_ATTRIBUTION_TAG_FOR_NETWORK_USAGE"
+            android:value="false" />
+
         <activity
             android:name=".SplashActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity
-            android:name=".HomeActivity"
-            android:exported="false" />
-        <activity
-            android:name=".AvatarActivity"
-            android:exported="false" />
-        <activity
-            android:name=".SettingsActivity"
-            android:exported="false" />
-        <activity
-            android:name=".LevelSelectActivity"
-            android:exported="false" />
-        <activity
-            android:name=".GameActivity"
-            android:exported="false" />
-        <activity
-            android:name=".GameOverActivity"
-            android:exported="false" />
-        <activity
-            android:name=".ShopActivity"
-            android:exported="false" />
-        <activity
-            android:name=".AchievementsActivity"
-            android:exported="false" />
-    </application>
 
+        <activity android:name=".auth.Register" android:exported="false" />
+        <activity android:name=".auth.Login" android:exported="false" />
+        <activity android:name=".HomeActivity" android:exported="false" />
+        <activity android:name=".AvatarActivity" android:exported="false" />
+        <activity android:name=".SettingsActivity" android:exported="false" />
+        <activity android:name=".LevelSelectActivity" android:exported="false" />
+        <activity android:name=".GameActivity" android:exported="false" />
+        <activity android:name=".GameOverActivity" android:exported="false" />
+        <activity android:name=".ShopActivity" android:exported="false" />
+        <activity android:name=".HistoryActivity" android:exported="false" />
+
+    </application>
 </manifest>

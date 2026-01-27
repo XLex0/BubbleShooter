@@ -20,20 +20,35 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.auth
 import com.maldonado.pablo.bubbleshooter.HomeActivity
+import com.maldonado.pablo.bubbleshooter.Prefs
 import com.maldonado.pablo.bubbleshooter.R
 
 class Register : AppCompatActivity() {
 
     private lateinit var auth: FirebaseAuth
     private lateinit var googleSignInClient: GoogleSignInClient
+    private val prefs by lazy { Prefs(this) }
 
-    // Vistas
     private lateinit var etEmail: EditText
     private lateinit var etPass: EditText
     private lateinit var etConfirm: EditText
     private lateinit var btnRegister: Button
     private lateinit var btnGoogle: Button
     private lateinit var tvBackLogin: TextView
+
+    private val googleSignInLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            val task = GoogleSignIn.getSignedInAccountFromIntent(result.data)
+            try {
+                val account = task.getResult(ApiException::class.java) ?: return@registerForActivityResult
+                val token = account.idToken
+                if (token.isNullOrBlank()) return@registerForActivityResult
+                firebaseAuthWithGoogle(token)
+            } catch (e: ApiException) {
+                Log.e("Register", "Google sign in failed", e)
+                Toast.makeText(this, getString(R.string.error_google_auth), Toast.LENGTH_SHORT).show()
+            }
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -45,36 +60,23 @@ class Register : AppCompatActivity() {
         initViews()
         setupGoogleClient()
 
-        // Registro con Email/Password
         btnRegister.setOnClickListener {
             val email = etEmail.text.toString().trim()
-            val pass = etPass.text.toString().trim()
-            val confirm = etConfirm.text.toString().trim()
+            val pass = etPass.text.toString()
+            val confirm = etConfirm.text.toString()
 
             if (validateForm(email, pass, confirm)) {
                 signUpNewUser(email, pass)
             }
         }
 
-        // Registro con Google
         btnGoogle.setOnClickListener {
-            val signInIntent = googleSignInClient.signInIntent
-            googleSignInLauncher.launch(signInIntent)
+            googleSignInLauncher.launch(googleSignInClient.signInIntent)
         }
 
-        // Volver al Login
         tvBackLogin.setOnClickListener {
-            finish() // Regresa a la actividad anterior en la pila (Login)
+            finish()
         }
-    }
-
-    private fun initViews() {
-        etEmail = findViewById(R.id.etRegisterEmail)
-        etPass = findViewById(R.id.etRegisterPassword)
-        etConfirm = findViewById(R.id.etConfirmPassword)
-        btnRegister = findViewById(R.id.btnRegisterSubmit)
-        btnGoogle = findViewById(R.id.btnGoogleRegister)
-        tvBackLogin = findViewById(R.id.tvBackToLogin)
     }
 
     private fun setupGoogleClient() {
@@ -89,6 +91,10 @@ class Register : AppCompatActivity() {
         auth.createUserWithEmailAndPassword(email, password)
             .addOnCompleteListener(this) { task ->
                 if (task.isSuccessful) {
+                    val u = auth.currentUser
+                    prefs.isLoggedIn = true
+                    prefs.userId = u?.uid ?: ""
+
                     Toast.makeText(this, getString(R.string.login_welcome), Toast.LENGTH_LONG).show()
                     goToHomeActivity()
                 } else {
@@ -98,21 +104,17 @@ class Register : AppCompatActivity() {
             }
     }
 
-    // --- LÓGICA DE GOOGLE (Reutilizada) ---
-    private val googleSignInLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        val task = GoogleSignIn.getSignedInAccountFromIntent(result.data)
-        try {
-            val account = task.getResult(ApiException::class.java)!!
-            firebaseAuthWithGoogle(account.idToken!!)
-        } catch (e: ApiException) {
-            Log.e("Register", "Google sign in failed", e)
-        }
-    }
-
     private fun firebaseAuthWithGoogle(idToken: String) {
         val credential = GoogleAuthProvider.getCredential(idToken, null)
         auth.signInWithCredential(credential).addOnCompleteListener(this) { task ->
-            if (task.isSuccessful) goToHomeActivity()
+            if (task.isSuccessful) {
+                val u = auth.currentUser
+                prefs.isLoggedIn = true
+                prefs.userId = u?.uid ?: ""
+                goToHomeActivity()
+            } else {
+                Toast.makeText(this, "Error Google/Firebase", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
@@ -146,5 +148,14 @@ class Register : AppCompatActivity() {
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         startActivity(intent)
         finish()
+    }
+
+    private fun initViews() {
+        etEmail = findViewById(R.id.etRegisterEmail)
+        etPass = findViewById(R.id.etRegisterPassword)
+        etConfirm = findViewById(R.id.etConfirmPassword)
+        btnRegister = findViewById(R.id.btnRegisterSubmit)
+        btnGoogle = findViewById(R.id.btnGoogleRegister)
+        tvBackLogin = findViewById(R.id.tvBackToLogin)
     }
 }
