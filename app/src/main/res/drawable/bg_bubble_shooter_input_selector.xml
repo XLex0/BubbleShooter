@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Estado cuando el campo está seleccionado -->
+    <item android:state_focused="true">
+        <shape android:shape="rectangle">
+            <corners android:radius="28dp"/>
+
+            <gradient
+                android:angle="270"
+                android:startColor="#7AD7FF"
+                android:centerColor="#3F57E6FF"
+                android:endColor="#2A1B4BD6"/>
+
+            <stroke
+                android:width="3dp"
+                android:color="#FFFFFFFF"/>
+        </shape>
+    </item>
+
+    <!-- Estado normal -->
+    <item android:drawable="@drawable/bg_bubble_shooter_input" />
+
+</selector>

@@ -1,91 +1,157 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:background="@drawable/bg_gradient"
-    android:padding="20dp"
-    android:orientation="vertical"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <TextView
-        android:text="@string/settings_title"
-        android:textColor="#FFFFFF"
-        android:textSize="26sp"
-        android:textStyle="bold"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content" />
+    <ImageView
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:scaleType="centerCrop"
+        android:src="@drawable/bg_home_forest"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- SWITCH MÚSICA -->
-    <Switch
-        android:id="@+id/swMusic"
-        android:text="@string/settings_music"
-        android:textColor="#FFFFFF"
-        android:layout_marginTop="20dp"
+    <View
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="#44000000"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:layout_height="match_parent"
+        android:fillViewport="true">
 
-    <!-- SWITCH EFECTOS -->
-    <Switch
-        android:id="@+id/swSfx"
-        android:text="@string/settings_sfx"
-        android:textColor="#FFFFFF"
-        android:layout_marginTop="12dp"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="24dp">
 
-    <!-- DIFICULTAD -->
-    <TextView
-        android:layout_marginTop="18dp"
-        android:text="@string/settings_difficulty"
-        android:textColor="#FFFFFF"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="Ajustes Mágicos"
+                android:textColor="#FFFFFF"
+                android:textSize="32sp"
+                android:textStyle="bold"
+                android:shadowColor="#000000"
+                android:shadowDx="2"
+                android:shadowDy="2"
+                android:shadowRadius="4"/>
 
-    <RadioGroup
-        android:id="@+id/rgDifficulty"
-        android:layout_marginTop="8dp"
-        android:orientation="vertical"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="32dp"
+                app:cardBackgroundColor="#CCFFFFFF"
+                app:cardCornerRadius="24dp"
+                app:cardElevation="0dp">
 
-        <RadioButton
-            android:id="@+id/rbEasy"
-            android:text="@string/settings_easy"
-            android:textColor="#FFFFFF"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
 
-        <RadioButton
-            android:id="@+id/rbNormal"
-            android:text="@string/settings_normal"
-            android:textColor="#FFFFFF"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/swMusic"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Música de Fondo"
+                        android:textColor="#1A303D"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
 
-        <RadioButton
-            android:id="@+id/rbHard"
-            android:text="@string/settings_hard"
-            android:textColor="#FFFFFF"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/swSfx"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="Efectos de Sonido"
+                        android:textColor="#1A303D"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
 
-    </RadioGroup>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="Nivel de Desafío"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp"
+                android:textStyle="bold" />
 
-    <!-- BORRAR PROGRESO -->
-    <Button
-        android:id="@+id/btnReset"
-        android:layout_marginTop="20dp"
-        android:text="@string/settings_reset"
-        android:background="@drawable/btn_primary"
-        android:layout_width="match_parent"
-        android:layout_height="56dp" />
+            <RadioGroup
+                android:id="@+id/rgDifficulty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:orientation="horizontal">
 
-    <!-- VOLVER -->
-    <Button
-        android:id="@+id/btnBack"
-        android:layout_marginTop="10dp"
-        android:text="@string/btn_back"
-        android:background="@drawable/btn_primary"
-        android:layout_width="match_parent"
-        android:layout_height="56dp" />
+                <RadioButton
+                    android:id="@+id/rbEasy"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Fácil"
+                    android:textColor="#FFFFFF"
+                    android:buttonTint="#44FF44"
+                    android:layout_marginEnd="12dp" />
 
-</LinearLayout>
+                <RadioButton
+                    android:id="@+id/rbNormal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Normal"
+                    android:textColor="#FFFFFF"
+                    android:buttonTint="#4444FF"
+                    android:layout_marginEnd="12dp" />
+
+                <RadioButton
+                    android:id="@+id/rbHard"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Difícil"
+                    android:buttonTint="#FF4444"
+                    android:textColor="#FFFFFF" />
+            </RadioGroup>
+
+            <Button
+                android:id="@+id/btnReset"
+                android:layout_width="match_parent"
+                android:layout_height="64dp"
+                android:layout_marginTop="32dp"
+                android:background="@drawable/btn_primary"
+                android:backgroundTint="#FF5555"
+                android:text="Reiniciar mi Magia"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:stateListAnimator="@null" />
+
+            <Button
+                android:id="@+id/btnBack"
+                android:layout_width="match_parent"
+                android:layout_height="64dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/btn_green"
+                android:text="Volver al Bosque"
+                android:textColor="#FFFFFF"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:stateListAnimator="@null" />
+
+        </LinearLayout>
+    </ScrollView>
+</androidx.constraintlayout.widget.ConstraintLayout>

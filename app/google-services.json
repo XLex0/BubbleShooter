@@ -1,33 +1,41 @@
 {
   "project_info": {
-    "project_number": "437879123478",
-    "project_id": "bubbleshooter-9371f",
-    "storage_bucket": "bubbleshooter-9371f.firebasestorage.app"
+    "project_number": "1098850663463",
+    "project_id": "bubbleshooter-36ebc",
+    "storage_bucket": "bubbleshooter-36ebc.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:437879123478:android:99febb404bd64f7a1b8f37",
+        "mobilesdk_app_id": "1:1098850663463:android:eaa65673651a647e6fe202",
         "android_client_info": {
           "package_name": "com.maldonado.pablo.bubbleshooter"
         }
       },
       "oauth_client": [
         {
-          "client_id": "437879123478-f9i8g5q8jf9ekaepae3gl3utc9ch9k2n.apps.googleusercontent.com",
+          "client_id": "1098850663463-ldaukvafqibgr3n4tsiliau4uce0dkua.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.maldonado.pablo.bubbleshooter",
+            "certificate_hash": "661a84d0819b8e83bc48cf8fd9973124ff4460ab"
+          }
+        },
+        {
+          "client_id": "1098850663463-485mpsb4jckhkpft0g88krrouctns95f.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyB-hddzKuU5ohLvklkVotfoab6963hx_Ng"
+          "current_key": "AIzaSyAuEyAjND-_CdoiplYyihooOI_7Bagcv0M"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "437879123478-f9i8g5q8jf9ekaepae3gl3utc9ch9k2n.apps.googleusercontent.com",
+              "client_id": "1098850663463-485mpsb4jckhkpft0g88krrouctns95f.apps.googleusercontent.com",
               "client_type": 3
             }
           ]

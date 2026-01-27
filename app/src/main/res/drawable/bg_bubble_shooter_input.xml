@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Sombra -->
+    <item android:top="3dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="28dp"/>
+            <solid android:color="#33000000"/>
+        </shape>
+    </item>
+
+    <!-- Burbuja base -->
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="28dp"/>
+            <gradient
+                android:angle="270"
+                android:startColor="#66A7F3FF"
+                android:centerColor="#3D42C6FF"
+                android:endColor="#1E1B4BD6"/>
+            <stroke
+                android:width="2.5dp"
+                android:color="#B8EFFFFF"/>
+        </shape>
+    </item>
+
+    <!-- Glow interno -->
+    <item android:left="4dp" android:top="4dp" android:right="4dp" android:bottom="4dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="24dp"/>
+            <stroke
+                android:width="1.2dp"
+                android:color="#55FFFFFF"/>
+            <solid android:color="#0AFFFFFF"/>
+        </shape>
+    </item>
+
+    <!-- Brillo superior -->
+    <item android:left="10dp" android:top="8dp" android:right="10dp" android:bottom="28dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="22dp"/>
+            <gradient
+                android:angle="270"
+                android:startColor="#A0FFFFFF"
+                android:centerColor="#35FFFFFF"
+                android:endColor="#00FFFFFF"/>
+        </shape>
+    </item>
+
+    <!-- Reflejo lateral -->
+    <item android:left="14dp" android:top="14dp" android:right="210dp" android:bottom="14dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="20dp"/>
+            <gradient
+                android:angle="0"
+                android:startColor="#55FFFFFF"
+                android:endColor="#00FFFFFF"/>
+        </shape>
+    </item>
+
+</layer-list>

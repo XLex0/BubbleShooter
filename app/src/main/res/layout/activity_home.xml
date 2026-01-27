@@ -29,7 +29,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- CONTENEDOR CENTRAL (SIN PANEL) -->
+    <!-- CONTENEDOR CENTRAL -->
     <LinearLayout
         android:id="@+id/mainPanel"
         android:orientation="vertical"
@@ -89,7 +89,6 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp">
 
-            <!-- AVATAR -->
             <ImageButton
                 android:id="@+id/btnAvatar"
                 android:src="@drawable/ic_avatar"
@@ -98,11 +97,10 @@
                 android:padding="10dp"
                 android:layout_width="90dp"
                 android:layout_height="90dp"
-                android:layout_marginEnd="20dp"
+                android:layout_marginEnd="15dp"
                 android:adjustViewBounds="true"
                 android:contentDescription="@string/home_avatar" />
 
-            <!-- TIENDA -->
             <ImageButton
                 android:id="@+id/btnShop"
                 android:src="@drawable/ic_shop"
@@ -111,22 +109,21 @@
                 android:padding="10dp"
                 android:layout_width="90dp"
                 android:layout_height="90dp"
-                android:layout_marginEnd="20dp"
+                android:layout_marginEnd="15dp"
                 android:contentDescription="@string/home_shop" />
 
-            <!-- LOGROS -->
             <ImageButton
-                android:id="@+id/btnAchievements"
-                android:src="@drawable/ic_trophy"
+                android:id="@+id/btnHistory"
+                android:src="@drawable/ic_history"
                 android:background="@drawable/icon_bubble"
                 android:scaleType="centerInside"
                 android:padding="10dp"
                 android:layout_width="90dp"
                 android:layout_height="90dp"
-                android:contentDescription="@string/home_achievements" />
+                android:contentDescription="Historial de Partidas" />
         </LinearLayout>
 
-        <!-- SETTINGS MÁS GRANDE Y CENTRADO -->
+        <!-- SETTINGS -->
         <ImageButton
             android:id="@+id/btnSettings"
             android:src="@drawable/ic_settings_big"
@@ -138,7 +135,7 @@
             android:layout_marginTop="10dp"
             android:contentDescription="@string/home_settings" />
 
-        <!-- VERSION DEL JUEGO -->
+        <!-- VERSION -->
         <TextView
             android:id="@+id/txtVersion"
             android:text="v1.0"
@@ -148,6 +145,20 @@
             android:layout_marginTop="10dp"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content" />
+
+        <!-- ✅ CERRAR SESIÓN (solo visible cuando esté logueado) -->
+        <Button
+            android:id="@+id/btnLogout"
+            android:text="Cerrar sesión"
+            android:textColor="#CCFFFFFF"
+            android:textSize="12sp"
+            android:background="@android:color/transparent"
+            android:layout_marginTop="6dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:stateListAnimator="@null" />
 
     </LinearLayout>
 

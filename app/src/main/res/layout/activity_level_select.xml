@@ -5,14 +5,14 @@
     android:layout_height="match_parent"
     android:background="@drawable/bg_select_level">
 
-    <!-- CONTENEDOR DEL MAPA (SCROLL) -->
     <ScrollView
         android:id="@+id/scrollMap"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_above="@+id/btnBack"
+        android:layout_above="@id/btnBack"
         android:fillViewport="true"
-        android:overScrollMode="never">
+        android:overScrollMode="never"
+        android:importantForAccessibility="no">
 
         <FrameLayout
             android:id="@+id/mapContainer"
@@ -20,7 +20,6 @@
             android:layout_height="3300dp" />
     </ScrollView>
 
-    <!-- BOTÓN ATRÁS SIEMPRE VISIBLE -->
     <ImageButton
         android:id="@+id/btnBack"
         android:layout_width="72dp"
@@ -30,6 +29,7 @@
         android:layout_marginBottom="28dp"
         android:background="@drawable/btn_secondary"
         android:src="@drawable/ic_back_arrow"
-        app:tint="#FFFFFF"
-        android:contentDescription="@string/btn_back_label"/>
+        android:contentDescription="@string/btn_back_label"
+        app:tint="#FFFFFF" />
+
 </RelativeLayout>

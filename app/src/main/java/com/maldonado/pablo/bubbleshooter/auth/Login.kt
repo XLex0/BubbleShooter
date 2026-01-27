@@ -14,20 +14,22 @@ import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInClient
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.common.api.ApiException
-import com.google.firebase.Firebase
 import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.auth
+import com.google.firebase.Firebase
 import com.maldonado.pablo.bubbleshooter.HomeActivity
+import com.maldonado.pablo.bubbleshooter.Prefs
 import com.maldonado.pablo.bubbleshooter.R
 
 class Login : AppCompatActivity() {
 
     private lateinit var auth: FirebaseAuth
     private lateinit var googleSignInClient: GoogleSignInClient
+    private val prefs by lazy { Prefs(this) }
 
     private lateinit var etEmail: EditText
     private lateinit var etPassword: EditText
@@ -35,13 +37,32 @@ class Login : AppCompatActivity() {
     private lateinit var btnGoogle: Button
     private lateinit var tvRegister: TextView
 
+    private val googleSignInLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            val task = GoogleSignIn.getSignedInAccountFromIntent(result.data)
+            try {
+                val account = task.getResult(ApiException::class.java) ?: run {
+                    Toast.makeText(this, getString(R.string.error_google_auth), Toast.LENGTH_SHORT).show()
+                    return@registerForActivityResult
+                }
+                val token = account.idToken
+                if (token.isNullOrBlank()) {
+                    Toast.makeText(this, "No se pudo obtener token de Google", Toast.LENGTH_SHORT).show()
+                    return@registerForActivityResult
+                }
+                firebaseAuthWithGoogle(token)
+            } catch (e: ApiException) {
+                Log.w("BubbleLogin", "Google sign in failed", e)
+                Toast.makeText(this, getString(R.string.error_google_auth), Toast.LENGTH_SHORT).show()
+            }
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_login)
 
         auth = Firebase.auth
-
         initViews()
 
         // Configurar Google Sign-In
@@ -51,38 +72,34 @@ class Login : AppCompatActivity() {
             .build()
         googleSignInClient = GoogleSignIn.getClient(this, gso)
 
-        // Listeners
         btnLogin.setOnClickListener {
             if (validateRequiredData()) {
-                autenticarUsuario(etEmail.text.toString(), etPassword.text.toString())
+                autenticarUsuario(etEmail.text.toString().trim(), etPassword.text.toString())
             }
         }
 
-        // CORRECCIÓN: Se debe lanzar el intent de Google
         btnGoogle.setOnClickListener {
-            val signInIntent = googleSignInClient.signInIntent
-            googleSignInLauncher.launch(signInIntent)
+            googleSignInLauncher.launch(googleSignInClient.signInIntent)
         }
 
         tvRegister.setOnClickListener {
-            // Verifica si tu clase es Register o RegisterActivity
-            val intent = Intent(this, Register::class.java)
-            startActivity(intent)
+            startActivity(Intent(this, Register::class.java))
         }
-    }
-
-    private fun initViews() {
-        etEmail = findViewById(R.id.etEmail)
-        etPassword = findViewById(R.id.etPassword)
-        btnLogin = findViewById(R.id.btnLogin)
-        btnGoogle = findViewById(R.id.btnGoogleLogin)
-        tvRegister = findViewById(R.id.tvRegister)
     }
 
     override fun onStart() {
         super.onStart()
-        if (auth.currentUser != null) {
+
+        // ✅ Fuente real: Firebase
+        val user = auth.currentUser
+        if (user != null) {
+            // ✅ sincroniza Prefs
+            prefs.isLoggedIn = true
+            prefs.userId = user.uid
             goToHomeActivity()
+        } else {
+            prefs.isLoggedIn = false
+            prefs.userId = ""
         }
     }
 
@@ -90,23 +107,16 @@ class Login : AppCompatActivity() {
         auth.signInWithEmailAndPassword(email, password)
             .addOnCompleteListener(this) { task ->
                 if (task.isSuccessful) {
+                    val u = auth.currentUser
+                    prefs.isLoggedIn = true
+                    prefs.userId = u?.uid ?: ""
+
                     Toast.makeText(this, getString(R.string.login_welcome), Toast.LENGTH_SHORT).show()
                     goToHomeActivity()
                 } else {
-                    handleAuthError(task.exception)
+                    handleAuthError(task.exception as? Exception)
                 }
             }
-    }
-
-    private val googleSignInLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        val task = GoogleSignIn.getSignedInAccountFromIntent(result.data)
-        try {
-            val account = task.getResult(ApiException::class.java)!!
-            firebaseAuthWithGoogle(account.idToken!!)
-        } catch (e: ApiException) {
-            Log.w("BubbleLogin", "Google sign in failed", e)
-            Toast.makeText(this, getString(R.string.error_google_auth), Toast.LENGTH_SHORT).show()
-        }
     }
 
     private fun firebaseAuthWithGoogle(idToken: String) {
@@ -114,9 +124,12 @@ class Login : AppCompatActivity() {
         auth.signInWithCredential(credential)
             .addOnCompleteListener(this) { task ->
                 if (task.isSuccessful) {
+                    val u = auth.currentUser
+                    prefs.isLoggedIn = true
+                    prefs.userId = u?.uid ?: ""
                     goToHomeActivity()
                 } else {
-                    handleAuthError(task.exception)
+                    handleAuthError(task.exception as? Exception)
                 }
             }
     }
@@ -133,14 +146,15 @@ class Login : AppCompatActivity() {
             is FirebaseAuthInvalidUserException -> getString(R.string.error_user_not_found)
             is FirebaseAuthInvalidCredentialsException -> getString(R.string.error_wrong_credentials)
             is FirebaseNetworkException -> getString(R.string.error_network)
-            else -> "Error: ${exception?.message}"
+            else -> "Error: ${exception?.message ?: "desconocido"}"
         }
         Toast.makeText(this, message, Toast.LENGTH_LONG).show()
     }
 
     private fun validateRequiredData(): Boolean {
-        val email = etEmail.text.toString()
+        val email = etEmail.text.toString().trim()
         val pass = etPassword.text.toString()
+
         if (email.isEmpty()) {
             etEmail.error = getString(R.string.error_email_required)
             return false
@@ -150,5 +164,13 @@ class Login : AppCompatActivity() {
             return false
         }
         return true
+    }
+
+    private fun initViews() {
+        etEmail = findViewById(R.id.etEmail)
+        etPassword = findViewById(R.id.etPassword)
+        btnLogin = findViewById(R.id.btnLogin)
+        btnGoogle = findViewById(R.id.btnGoogleLogin)
+        tvRegister = findViewById(R.id.tvRegister)
     }
 }

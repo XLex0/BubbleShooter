@@ -98,6 +98,8 @@
     <string name="error_password_min_length">Mínimo 8 caracteres</string>
     <string name="hint_not_match_password">Las contraseñas no coinciden</string>
     <string name="dialog_register_success">¡Registro exitoso!</string>
+    <string name="level_1">LEVEL: 1</string>
+    <string name="score_0">Score: 0</string>
 
 
 </resources>
