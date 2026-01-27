@@ -64,6 +64,17 @@ class GameView @JvmOverloads constructor(
     private val neighborDistFactor = 2.08f
     private val ceilingEps = 0.6f
 
+    // Devuelve solo colores que aún están en juego
+    private fun pickColorInPlay(): Int {
+        val inPlay = topBubbles
+            .asSequence()
+            .map { it.color }
+            .distinct()
+            .toList()
+
+        return (if (inPlay.isNotEmpty()) inPlay else availableColors).random()
+    }
+
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
 
@@ -97,8 +108,8 @@ class GameView @JvmOverloads constructor(
             }
         }
 
-        bubbleColor = availableColors.random()
-        nextBubbleColor = availableColors.random()
+        bubbleColor = pickColorInPlay()
+        nextBubbleColor = pickColorInPlay()
         lastFrameTimeNs = 0L
     }
 
@@ -221,6 +232,12 @@ class GameView @JvmOverloads constructor(
                 onScoreChanged?.invoke(score)
             }
         }
+
+        // Asegura que la siguiente burbuja exista en el tablero
+        val colorsLeft = topBubbles.map { it.color }.distinct()
+        if (colorsLeft.isNotEmpty() && nextBubbleColor !in colorsLeft) {
+            nextBubbleColor = colorsLeft.random()
+        }
     }
 
     private fun checkWin() {
@@ -341,7 +358,7 @@ class GameView @JvmOverloads constructor(
         bubbleVX = 0f
         bubbleVY = 0f
         bubbleColor = nextBubbleColor
-        nextBubbleColor = availableColors.random()
+        nextBubbleColor = pickColorInPlay()
     }
 
     fun getScore() = score
