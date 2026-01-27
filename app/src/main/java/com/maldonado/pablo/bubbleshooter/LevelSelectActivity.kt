@@ -36,8 +36,9 @@ class LevelSelectActivity : AppCompatActivity() {
         val animPopIn = AnimationUtils.loadAnimation(this, R.anim.level_pop_in)
         val animClick = AnimationUtils.loadAnimation(this, R.anim.level_pop_out)
 
-        val containerWidth = buttonSize + dp(60)
-        val containerHeight = buttonSize + dp(100)
+        // ✅ Más espacio para que el "pulse" no se recorte
+        val containerWidth = buttonSize + dp(90)   // antes: + dp(60)
+        val containerHeight = buttonSize + dp(140) // antes: + dp(100)
         val topSafePadding = dp(120)
 
         val screenWidth = resources.displayMetrics.widthPixels
@@ -56,6 +57,10 @@ class LevelSelectActivity : AppCompatActivity() {
         fun render(unlocked: Int, bestScores: Map<Int, Int>) {
             map.post {
                 map.removeAllViews()
+
+                // ✅ IMPORTANTE: permitir que los hijos se dibujen fuera (para animaciones scale/glow)
+                map.clipChildren = false
+                map.clipToPadding = false
 
                 val pathView = PathView(this, nodePositions, unlocked)
                 pathView.layoutParams = FrameLayout.LayoutParams(map.width, map.height)
@@ -80,6 +85,11 @@ class LevelSelectActivity : AppCompatActivity() {
                         orientation = LinearLayout.VERTICAL
                         gravity = Gravity.CENTER_HORIZONTAL
                         setPadding(0, dp(15), 0, 0)
+
+                        // ✅ Evitar recortes dentro del contenedor
+                        clipChildren = false
+                        clipToPadding = false
+
                         layoutParams = FrameLayout.LayoutParams(containerWidth, containerHeight).apply {
                             leftMargin = safeX
                             topMargin = safeY
@@ -90,6 +100,10 @@ class LevelSelectActivity : AppCompatActivity() {
                     val btn = FrameLayout(this).apply {
                         layoutParams = LinearLayout.LayoutParams(buttonSize, buttonSize)
                         background = ResourcesCompat.getDrawable(resources, drawableId, theme)
+
+                        // ✅ Evitar recorte del glow/pulse
+                        clipChildren = false
+                        clipToPadding = false
                     }
 
                     val numberText = TextView(this).apply {
@@ -112,8 +126,7 @@ class LevelSelectActivity : AppCompatActivity() {
                         btn.addView(lock)
                     }
 
-                    if (isCurrent) btn.startAnimation(animPulse)
-
+                   
                     btn.setOnClickListener {
                         if (isUnlocked) {
                             btn.startAnimation(animClick)

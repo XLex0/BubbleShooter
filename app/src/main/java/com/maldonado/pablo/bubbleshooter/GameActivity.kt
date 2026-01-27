@@ -15,6 +15,8 @@ class GameActivity : AppCompatActivity() {
     private lateinit var cloud: CloudProgress
     private lateinit var uid: String
 
+    private val prefs by lazy { Prefs(this) } // ✅ NUEVO
+
     private var level = 1
     private var pausedByUser = false
 
@@ -52,15 +54,21 @@ class GameActivity : AppCompatActivity() {
                     gameView.restartGame()
                 }
                 PauseDialogFragment.ACTION_EXIT -> {
-                    finish() // Cierra la actividad del juego
+                    finish()
                 }
             }
         }
-        // ✅ CORRECCIÓN CRÍTICA: Esperar al HUD para iniciar el nivel
+
+        // ✅ Esperar al HUD para iniciar el nivel
         val hud = findViewById<android.view.View>(R.id.hud)
         hud.post {
             gameView.setHudBlockHeightPx(hud.height.toFloat())
-            gameView.setLevel(level) // Ahora initBoard() usará el alto real
+
+            // ✅ APLICAR DIFICULTAD ANTES DE setLevel()
+            gameView.setDifficulty(prefs.difficulty)
+
+            // ✅ Luego inicializas el nivel/tablero
+            gameView.setLevel(level)
         }
 
         findViewById<ImageButton>(R.id.btnPause).setOnClickListener {
@@ -72,14 +80,12 @@ class GameActivity : AppCompatActivity() {
 
     private fun completeLevel() {
         val score = gameView.getScore()
-        // Ejemplo: calcular estrellas basándose en el puntaje
         val stars = if (score > 2000) 3 else if (score > 1000) 2 else 1
 
         if (uid != "guest") {
             cloud.updateBestScoreIfHigher(uid, level, score)
             cloud.updateUnlockedIfHigher(uid, level + 1)
             cloud.addToTotalScore(uid, score)
-            // ✅ GUARDAR EN EL NUEVO HISTORIAL
             cloud.saveMatchToHistory(uid, level, score, stars)
         }
         openGameOver(won = true, finalScore = score)
@@ -102,5 +108,7 @@ class GameActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         if (!pausedByUser) gameView.resumeGame()
+
+        gameView.setDifficulty(prefs.difficulty)
     }
 }

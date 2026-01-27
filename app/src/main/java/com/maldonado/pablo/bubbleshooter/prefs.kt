@@ -27,7 +27,7 @@ class Prefs(context: Context) {
 
     var sfxOn: Boolean
         get() = sp.getBoolean("sfxOn", true)
-        set(v) = sp.edit().putBoolean("sfxOn", true).apply()
+        set(v) = sp.edit().putBoolean("sfxOn", v).apply()
     // ^ si quieres que se guarde el valor real: cambia "true" por "v"
     // set(v) = sp.edit().putBoolean("sfxOn", v).apply()
 

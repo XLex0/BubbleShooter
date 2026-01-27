@@ -31,7 +31,6 @@ class HomeActivity : AppCompatActivity() {
 
         val btnAvatar = findViewById<ImageButton>(R.id.btnAvatar)
         val btnShop = findViewById<ImageButton>(R.id.btnShop)
-        // ✅ Cambio: Ahora referenciamos btnHistory en lugar de btnAchievements
         val btnHistory = findViewById<ImageButton>(R.id.btnHistory)
         val btnSettings = findViewById<ImageButton>(R.id.btnSettings)
 
@@ -49,7 +48,6 @@ class HomeActivity : AppCompatActivity() {
         btnLogout.postDelayed({ btnLogout.startAnimation(animEnterUp) }, 200)
         btnAvatar.postDelayed({ btnAvatar.startAnimation(animEnterUp) }, 300)
         btnShop.postDelayed({ btnShop.startAnimation(animEnterUp) }, 400)
-        // ✅ Animación para el botón de historial
         btnHistory.postDelayed({ btnHistory.startAnimation(animEnterUp) }, 500)
         btnSettings.postDelayed({ btnSettings.startAnimation(animEnterUp) }, 600)
 
@@ -81,7 +79,6 @@ class HomeActivity : AppCompatActivity() {
             it.bounceAction { startActivity(Intent(this, ShopActivity::class.java)) }
         }
 
-        // ✅ Nueva navegación al Historial de Partidas
         btnHistory.setOnClickListener {
             it.bounceAction { startActivity(Intent(this, HistoryActivity::class.java)) }
         }
@@ -89,6 +86,10 @@ class HomeActivity : AppCompatActivity() {
         btnSettings.setOnClickListener {
             it.bounceAction { startActivity(Intent(this, SettingsActivity::class.java)) }
         }
+
+        // ✅ NO fuerces play aquí siempre.
+        // Lo controlamos con prefs.musicOn
+        MusicManager.updateMusicState(this, prefs.musicOn, R.raw.bg_music_forest)
 
         updateSessionUI()
     }

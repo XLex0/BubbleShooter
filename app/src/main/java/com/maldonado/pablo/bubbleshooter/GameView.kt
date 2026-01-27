@@ -20,6 +20,9 @@ class GameView @JvmOverloads constructor(
 
     // ✅ Prefs (para aura)
     private val prefs = Prefs(context)
+    private var shootSpeed = 24f
+    private var colorsCount = 5
+    private var aimAssist = true
 
     // -----------------------------
     // HUD block
@@ -44,6 +47,25 @@ class GameView @JvmOverloads constructor(
         running = false
         aiming = false
         onGameOver?.invoke(score)
+    }
+    fun setDifficulty(level: Int) {
+        when (level) {
+            0 -> { // Fácil
+                speed = 1400f
+                colorsCount = 4
+                aimAssist = true
+            }
+            2 -> { // Difícil
+                speed = 2000f
+                colorsCount = 6
+                aimAssist = false
+            }
+            else -> { // Normal
+                speed = 1680f
+                colorsCount = 5
+                aimAssist = true
+            }
+        }
     }
 
     // -----------------------------
@@ -181,9 +203,15 @@ class GameView @JvmOverloads constructor(
     data class TopBubble(var x: Float, var y: Float, var color: Int)
     private val topBubbles = mutableListOf<TopBubble>()
 
-    private val allColors = listOf(Color.RED, Color.YELLOW, Color.CYAN, Color.MAGENTA, Color.GREEN)
-    private fun paletteForLevel(): List<Int> = allColors.take(colorsForLevelCount)
-
+    private val allColors = listOf(
+        Color.RED, Color.YELLOW, Color.CYAN, Color.MAGENTA, Color.GREEN, Color.BLUE
+    )
+    private fun paletteForLevel(): List<Int> {
+        val byLevel = colorsForLevelCount
+        val byDifficulty = colorsCount
+        val n = max(byLevel, byDifficulty).coerceIn(3, allColors.size)
+        return allColors.take(n)
+    }
     // -----------------------------
     // Score / combo
     // -----------------------------
@@ -202,7 +230,7 @@ class GameView @JvmOverloads constructor(
     // -----------------------------
     // Disparo + guía
     // -----------------------------
-    private val speed = 1680f
+    private var speed = 1680f
     private val minAngleDeg = 15f
     private val maxAngleDeg = 165f
     private var aiming = false
@@ -433,6 +461,7 @@ class GameView @JvmOverloads constructor(
 
     // ✅ Guía desde la boca del cañón + aura
     private fun drawAimGuide(canvas: Canvas) {
+        if (!aimAssist) return
         if (!aiming || bubbleY >= 0f) return
 
         val auraColor = when (prefs.avatarColor) {
