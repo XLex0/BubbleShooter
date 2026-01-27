@@ -13,6 +13,11 @@ class GameView @JvmOverloads constructor(
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
 
+    // HUD block
+    private var hudBlockHeightPx = 0f
+    fun setHudBlockHeightPx(px: Float) { hudBlockHeightPx = px }
+    private fun isTouchInHud(y: Float) = y <= (hudBlockHeightPx + 8f)
+
     // ---- Cañón ----
     private val cannonBitmap = BitmapFactory.decodeResource(resources, R.drawable.ic_cannon)
     private lateinit var cannonScaled: Bitmap
@@ -57,6 +62,11 @@ class GameView @JvmOverloads constructor(
     private val minAngleDeg = 15f
     private val maxAngleDeg = 165f
 
+    // ---- Guía entrepunteada ----
+    private var aiming = false
+    private var aimAngleDeg = 90f
+    private val guideDots = 26
+
     // ---- Grilla ----
     private var cellStepX = 0f
     private var cellStepY = 0f
@@ -64,15 +74,23 @@ class GameView @JvmOverloads constructor(
     private val neighborDistFactor = 2.08f
     private val ceilingEps = 0.6f
 
-    // Devuelve solo colores que aún están en juego
     private fun pickColorInPlay(): Int {
-        val inPlay = topBubbles
-            .asSequence()
-            .map { it.color }
-            .distinct()
-            .toList()
-
+        val inPlay = topBubbles.asSequence().map { it.color }.distinct().toList()
         return (if (inPlay.isNotEmpty()) inPlay else availableColors).random()
+    }
+
+    private fun initBoard() {
+        topBubbles.clear()
+        val rows = 3
+        for (row in 0 until rows) {
+            val offset = if (row % 2 == 1) bubbleR else 0f
+            for (col in 0 until gridCols) {
+                val x = bubbleR + col * cellStepX + offset
+                if (x > width - bubbleR) continue
+                val y = bubbleR + row * cellStepY
+                topBubbles.add(TopBubble(x, y, availableColors.random()))
+            }
+        }
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -84,7 +102,6 @@ class GameView @JvmOverloads constructor(
         val cannonTargetHeight = (h * cannonHeightPercent).toInt()
         val aspect = cannonBitmap.width.toFloat() / cannonBitmap.height
         val targetWidth = (cannonTargetHeight * aspect).toInt()
-
         cannonScaled = Bitmap.createScaledBitmap(cannonBitmap, targetWidth, cannonTargetHeight, true)
 
         shooterX = w / 2f
@@ -96,21 +113,77 @@ class GameView @JvmOverloads constructor(
         cellStepX = bubbleR * 2f
         cellStepY = bubbleR * 1.73f
 
-        topBubbles.clear()
-        val rows = 3
-        for (row in 0 until rows) {
-            val offset = if (row % 2 == 1) bubbleR else 0f
-            for (col in 0 until gridCols) {
-                val x = bubbleR + col * cellStepX + offset
-                if (x > w - bubbleR) continue
-                val y = bubbleR + row * cellStepY
-                topBubbles.add(TopBubble(x, y, availableColors.random()))
-            }
-        }
+        score = 0
+        onScoreChanged?.invoke(score)
 
+        initBoard()
+
+        bubbleX = -1f; bubbleY = -1f
+        bubbleVX = 0f; bubbleVY = 0f
         bubbleColor = pickColorInPlay()
         nextBubbleColor = pickColorInPlay()
+
+        running = true
+        aiming = false
         lastFrameTimeNs = 0L
+
+        postInvalidateOnAnimation()
+    }
+
+    fun restartGame() {
+        score = 0
+        onScoreChanged?.invoke(score)
+
+        initBoard()
+
+        bubbleX = -1f; bubbleY = -1f
+        bubbleVX = 0f; bubbleVY = 0f
+        bubbleColor = pickColorInPlay()
+        nextBubbleColor = pickColorInPlay()
+
+        running = true
+        aiming = false
+        lastFrameTimeNs = 0L
+        postInvalidateOnAnimation()
+    }
+
+    private fun drawBubble(canvas: Canvas, x: Float, y: Float, r: Float, color: Int) {
+        paint.style = Paint.Style.FILL
+        paint.color = color
+        canvas.drawCircle(x, y, r, paint)
+        paint.color = Color.argb(110, 255, 255, 255)
+        canvas.drawCircle(x - r * 0.35f, y - r * 0.35f, r * 0.35f, paint)
+    }
+
+    // ✅ Dibuja línea entrepunteada rebotando en paredes
+    private fun drawAimGuide(canvas: Canvas) {
+        if (!aiming || bubbleY >= 0f) return
+
+        val angleRad = Math.toRadians(aimAngleDeg.toDouble()).toFloat()
+        var x = shooterX
+        var y = shooterY - bubbleR - 10f
+        var vx = cos(angleRad) * (bubbleR * 0.95f)
+        var vy = -sin(angleRad) * (bubbleR * 0.95f)
+
+        val dotR = bubbleR * 0.16f
+
+        for (i in 0 until guideDots) {
+            val a = (200 - i * 6).coerceIn(40, 200)
+            paint.color = Color.argb(a, 255, 255, 255)
+
+            var nx = x + vx
+            var ny = y + vy
+
+            if (nx < bubbleR) { nx = bubbleR; vx *= -1f }
+            else if (nx > width - bubbleR) { nx = width - bubbleR; vx *= -1f }
+
+            canvas.drawCircle(nx, ny, dotR, paint)
+
+            x = nx
+            y = ny
+
+            if (y <= bubbleR) break
+        }
     }
 
     private fun snapToGrid(x: Float, y: Float): Pair<Float, Float> {
@@ -233,7 +306,6 @@ class GameView @JvmOverloads constructor(
             }
         }
 
-        // Asegura que la siguiente burbuja exista en el tablero
         val colorsLeft = topBubbles.map { it.color }.distinct()
         if (colorsLeft.isNotEmpty() && nextBubbleColor !in colorsLeft) {
             nextBubbleColor = colorsLeft.random()
@@ -250,6 +322,7 @@ class GameView @JvmOverloads constructor(
     private fun stickCurrentBubble() {
         val (sx0, sy0) = snapToGrid(bubbleX, bubbleY)
         val (sx, sy) = if (isOccupied(sx0, sy0)) findNearestFreeSpot(sx0, sy0) else sx0 to sy0
+
         topBubbles.add(TopBubble(sx, sy, bubbleColor))
         val placedIndex = topBubbles.lastIndex
 
@@ -262,7 +335,7 @@ class GameView @JvmOverloads constructor(
     }
 
     private fun update(dt: Float) {
-        if (!running || bubbleY < 0f) return
+        if (bubbleY < 0f) return
 
         bubbleX += bubbleVX * dt
         bubbleY += bubbleVY * dt
@@ -284,70 +357,84 @@ class GameView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
 
-        if (running) {
-            val now = System.nanoTime()
-            if (lastFrameTimeNs == 0L) lastFrameTimeNs = now
-            var dt = (now - lastFrameTimeNs) / 1_000_000_000f
-            lastFrameTimeNs = now
-            if (dt > maxDeltaSeconds) dt = maxDeltaSeconds
-            update(dt)
-        }
+        // update por frame (solo si running)
+        val now = System.nanoTime()
+        if (lastFrameTimeNs == 0L) lastFrameTimeNs = now
+        var dt = (now - lastFrameTimeNs) / 1_000_000_000f
+        lastFrameTimeNs = now
+        if (dt > maxDeltaSeconds) dt = maxDeltaSeconds
+        if (running) update(dt)
 
-        for (b in topBubbles) {
-            paint.color = b.color
-            canvas.drawCircle(b.x, b.y, bubbleR, paint)
-        }
+        // ✅ guía entrepunteada
+        drawAimGuide(canvas)
 
-        if (bubbleY >= 0f) {
-            paint.color = bubbleColor
-            canvas.drawCircle(bubbleX, bubbleY, bubbleR, paint)
-        } else {
-            paint.color = bubbleColor
-            canvas.drawCircle(shooterX, shooterY - bubbleR - 10f, bubbleR, paint)
-        }
+        // tablero
+        for (b in topBubbles) drawBubble(canvas, b.x, b.y, bubbleR, b.color)
 
-        paint.color = nextBubbleColor
-        canvas.drawCircle(
+        // burbuja actual / lista
+        if (bubbleY >= 0f) drawBubble(canvas, bubbleX, bubbleY, bubbleR, bubbleColor)
+        else drawBubble(canvas, shooterX, shooterY - bubbleR - 10f, bubbleR, bubbleColor)
+
+        // siguiente burbuja
+        drawBubble(
+            canvas,
             shooterX + bubbleR * 2.6f,
             shooterY - bubbleR * 0.2f,
             bubbleR * 0.75f,
-            paint
+            nextBubbleColor
         )
 
+        // cañón
         val cannonLeft = cannonX - cannonScaled.width / 2f
         canvas.drawBitmap(cannonScaled, cannonLeft, cannonY, null)
 
-        if (running) postInvalidateOnAnimation()
+        // loop siempre vivo
+        postInvalidateOnAnimation()
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (!running) return true
-        if (event.action == MotionEvent.ACTION_DOWN && bubbleY < 0f) {
-            val dx = event.x - shooterX
-            val dy = event.y - shooterY
-            val safeDy = min(dy, -1f)
+        if (isTouchInHud(event.y)) return false
+        if (bubbleY >= 0f) return true
 
-            var angleDeg = Math.toDegrees(atan2(safeDy.toDouble(), dx.toDouble())).toFloat()
-            if (angleDeg < 0f) angleDeg += 360f
-            if (angleDeg > 180f) angleDeg = 360f - angleDeg
-            angleDeg = angleDeg.coerceIn(minAngleDeg, maxAngleDeg)
+        when (event.action) {
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
+                aiming = true
+                val dx = event.x - shooterX
+                val dy = event.y - shooterY
+                val safeDy = min(dy, -1f)
 
-            val angleRad = Math.toRadians(angleDeg.toDouble()).toFloat()
-            val dirX = cos(angleRad)
-            val dirY = -sin(angleRad)
+                var angleDeg = Math.toDegrees(atan2(safeDy.toDouble(), dx.toDouble())).toFloat()
+                if (angleDeg < 0f) angleDeg += 360f
+                if (angleDeg > 180f) angleDeg = 360f - angleDeg
+                aimAngleDeg = angleDeg.coerceIn(minAngleDeg, maxAngleDeg)
+            }
 
-            bubbleX = shooterX
-            bubbleY = shooterY - bubbleR - 10f
-            bubbleVX = speed * dirX
-            bubbleVY = speed * dirY
+            MotionEvent.ACTION_UP -> {
+                aiming = false
+                val angleRad = Math.toRadians(aimAngleDeg.toDouble()).toFloat()
+                val dirX = cos(angleRad)
+                val dirY = -sin(angleRad)
+
+                bubbleX = shooterX
+                bubbleY = shooterY - bubbleR - 10f
+                bubbleVX = speed * dirX
+                bubbleVY = speed * dirY
+            }
+
+            MotionEvent.ACTION_CANCEL -> aiming = false
         }
         return true
     }
 
-    fun pauseGame() { running = false }
+    fun pauseGame() {
+        running = false
+        aiming = false
+    }
 
     fun resumeGame() {
         running = true
+        aiming = false
         lastFrameTimeNs = 0L
         postInvalidateOnAnimation()
     }
